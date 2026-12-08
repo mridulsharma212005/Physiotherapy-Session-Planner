@@ -9,24 +9,27 @@ struct Session {
     string time;
     string exerciseSet;
     int duration;
+    string therapistName;
 
-    // Constructor with default session length
     Session(string d = "Not Scheduled",
             string t = "Not Scheduled",
             string e = "Not Assigned",
-            int len = 45) {
+            int len = 45,
+            string therapist = "Not Assigned") {
 
         date = d;
         time = t;
         exerciseSet = e;
         duration = len;
+        therapistName = therapist;
     }
 
     void displaySession() {
-        cout << "\nDate: " << date;
+        cout << "\nDate/Day: " << date;
         cout << "\nTime: " << time;
         cout << "\nExercises: " << exerciseSet;
         cout << "\nDuration: " << duration << " minutes";
+        cout << "\nTherapist: " << therapistName;
         cout << "\n-----------------------------";
     }
 };
@@ -52,6 +55,18 @@ public:
         name = n;
         specialization = s;
         available = status;
+    }
+
+    int getId() {
+        return therapistId;
+    }
+
+    string getName() {
+        return name;
+    }
+
+    bool isAvailable() {
+        return available;
     }
 
     void displayTherapist() {
@@ -84,6 +99,14 @@ public:
         condition = c;
     }
 
+    int getId() {
+        return patientId;
+    }
+
+    string getName() {
+        return name;
+    }
+
     void displayPatient() {
         cout << "\nPatient ID: " << patientId;
         cout << "\nName: " << name;
@@ -98,10 +121,33 @@ private:
     Therapist therapists[3];
     Patient patients[3];
 
+    // Maximum 5 sessions for each patient
+    Session schedules[3][5];
+
+    int sessionCount[3];
+
+    int findPatientIndex(int id) {
+        for (int i = 0; i < 3; i++) {
+            if (patients[i].getId() == id) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    int findAvailableTherapist() {
+        for (int i = 0; i < 3; i++) {
+            if (therapists[i].isAvailable()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
 public:
     Clinic() {
 
-        // Initializing therapist objects
+        // Initializing therapists
         therapists[0] = Therapist(
             101, "Dr. Rahul", "Orthopedic", true);
 
@@ -111,7 +157,7 @@ public:
         therapists[2] = Therapist(
             103, "Dr. Amit", "Sports Injury", false);
 
-        // Registering three patients
+        // Registering patients
         patients[0] = Patient(
             201, "Aarav", "Back Pain");
 
@@ -120,6 +166,18 @@ public:
 
         patients[2] = Patient(
             203, "Arjun", "Shoulder Pain");
+
+        for (int i = 0; i < 3; i++) {
+            sessionCount[i] = 0;
+        }
+    }
+
+    Patient getPatient(int index) {
+        return patients[index];
+    }
+
+    Therapist getTherapist(int index) {
+        return therapists[index];
     }
 
     void displayTherapists() {
@@ -137,6 +195,176 @@ public:
             patients[i].displayPatient();
         }
     }
+
+    // OVERLOADED FUNCTION 1
+    // Plan sessions by number of sessions
+    void plan(Patient patient, int numberOfSessions) {
+
+        int index = findPatientIndex(patient.getId());
+
+        if (index == -1) {
+            cout << "\nPatient not found!";
+            return;
+        }
+
+        if (numberOfSessions <= 0 ||
+            numberOfSessions > 5 - sessionCount[index]) {
+            cout << "\nInvalid number of sessions!";
+            return;
+        }
+
+        int therapistIndex = findAvailableTherapist();
+
+        if (therapistIndex == -1) {
+            cout << "\nNo therapist available!";
+            return;
+        }
+
+        string dates[5] = {
+            "09-12-2026",
+            "11-12-2026",
+            "13-12-2026",
+            "15-12-2026",
+            "17-12-2026"
+        };
+
+        string times[5] = {
+            "10:00 AM",
+            "11:00 AM",
+            "10:00 AM",
+            "11:00 AM",
+            "10:00 AM"
+        };
+
+        cout << "\nPlanning by number of sessions for "
+             << patient.getName() << "\n";
+
+        for (int i = 0; i < numberOfSessions; i++) {
+
+            int position = sessionCount[index];
+
+            schedules[index][position] = Session(
+                dates[position],
+                times[position],
+                "Mobility and Stretching Exercises",
+                45,
+                therapists[therapistIndex].getName()
+            );
+
+            sessionCount[index]++;
+
+            cout << "Session " << i + 1 << " planned successfully.\n";
+        }
+    }
+
+    // OVERLOADED FUNCTION 2
+    // Plan sessions by preferred weekdays
+    void plan(Patient patient,
+              const string preferredDays[],
+              int dayCount) {
+
+        int index = findPatientIndex(patient.getId());
+
+        if (index == -1) {
+            cout << "\nPatient not found!";
+            return;
+        }
+
+        if (dayCount <= 0 ||
+            dayCount > 5 - sessionCount[index]) {
+            cout << "\nInvalid number of preferred days!";
+            return;
+        }
+
+        int therapistIndex = findAvailableTherapist();
+
+        if (therapistIndex == -1) {
+            cout << "\nNo therapist available!";
+            return;
+        }
+
+        cout << "\nPlanning by preferred weekdays for "
+             << patient.getName() << "\n";
+
+        for (int i = 0; i < dayCount; i++) {
+
+            int position = sessionCount[index];
+
+            schedules[index][position] = Session(
+                preferredDays[i],
+                "11:00 AM",
+                "Physiotherapy and Flexibility Exercises",
+                45,
+                therapists[therapistIndex].getName()
+            );
+
+            sessionCount[index]++;
+
+            cout << preferredDays[i]
+                 << " session planned successfully.\n";
+        }
+    }
+
+    // OVERLOADED FUNCTION 3
+    // Plan session with selected therapist
+    void plan(Patient patient, Therapist chosenTherapist) {
+
+        int index = findPatientIndex(patient.getId());
+
+        if (index == -1) {
+            cout << "\nPatient not found!";
+            return;
+        }
+
+        if (!chosenTherapist.isAvailable()) {
+            cout << "\nSelected therapist is unavailable!";
+            return;
+        }
+
+        if (sessionCount[index] >= 5) {
+            cout << "\nSession limit reached!";
+            return;
+        }
+
+        int position = sessionCount[index];
+
+        schedules[index][position] = Session(
+            "12-12-2026",
+            "02:00 PM",
+            "Therapist Recommended Exercises",
+            45,
+            chosenTherapist.getName()
+        );
+
+        sessionCount[index]++;
+
+        cout << "\nSession successfully planned for "
+             << patient.getName();
+
+        cout << "\nSelected Therapist: "
+             << chosenTherapist.getName() << "\n";
+    }
+
+    // Display patient-wise schedules
+    void displaySchedules() {
+
+        cout << "\n========== PATIENT-WISE SCHEDULES ==========\n";
+
+        for (int i = 0; i < 3; i++) {
+
+            cout << "\nPatient: " << patients[i].getName();
+            cout << "\nPatient ID: " << patients[i].getId();
+
+            if (sessionCount[i] == 0) {
+                cout << "\nNo sessions scheduled.\n";
+            }
+
+            for (int j = 0; j < sessionCount[i]; j++) {
+                cout << "\nSession " << j + 1;
+                schedules[i][j].displaySession();
+            }
+        }
+    }
 };
 
 // Main Function
@@ -149,21 +377,31 @@ int main() {
     Clinic clinic;
 
     clinic.displayTherapists();
-
     clinic.displayPatients();
 
-    // Creating a sample session
-    Session session1(
-        "08-12-2026",
-        "10:00 AM",
-        "Knee Mobility Exercises"
+    // First overloaded function
+    clinic.plan(clinic.getPatient(0), 2);
+
+    // Second overloaded function
+    string preferredDays[2] = {
+        "Monday",
+        "Wednesday"
+    };
+
+    clinic.plan(
+        clinic.getPatient(1),
+        preferredDays,
+        2
     );
 
-    cout << "\n===== SAMPLE PHYSIOTHERAPY SESSION =====\n";
+    // Third overloaded function
+    clinic.plan(
+        clinic.getPatient(2),
+        clinic.getTherapist(1)
+    );
 
-    session1.displaySession();
-
-    
+    // Display all patient schedules
+    clinic.displaySchedules();
 
     return 0;
 }
