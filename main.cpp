@@ -1,6 +1,7 @@
 
 #include <iostream>
 #include <string>
+#include <stdexcept>
 using namespace std;
 
 // Session Structure
@@ -136,13 +137,31 @@ private:
     }
 
     int findAvailableTherapist() {
-        for (int i = 0; i < 3; i++) {
-            if (therapists[i].isAvailable()) {
-                return i;
+    for (int i = 0; i < 3; i++) {
+        if (therapists[i].isAvailable()) {
+            return i;
+        }
+    }
+
+    throw runtime_error("No therapist is currently available!");
+}
+void checkClash(string date, string time, string therapistName) {
+
+    for (int i = 0; i < 3; i++) {
+
+        for (int j = 0; j < sessionCount[i]; j++) {
+
+            if (schedules[i][j].date == date &&
+                schedules[i][j].time == time &&
+                schedules[i][j].therapistName == therapistName) {
+
+                throw runtime_error(
+                    "Scheduling clash! Therapist already has a session at this time."
+                );
             }
         }
-        return -1;
     }
+}
 
 public:
     Clinic() {
@@ -213,7 +232,15 @@ public:
             return;
         }
 
-        int therapistIndex = findAvailableTherapist();
+        int therapistIndex;
+
+try {
+    therapistIndex = findAvailableTherapist();
+}
+catch (const runtime_error& e) {
+    cout << "\nError: " << e.what() << "\n";
+    return;
+}
 
         if (therapistIndex == -1) {
             cout << "\nNo therapist available!";
@@ -242,6 +269,17 @@ public:
         for (int i = 0; i < numberOfSessions; i++) {
 
             int position = sessionCount[index];
+            try {
+    checkClash(
+        dates[position],
+        times[position],
+        therapists[therapistIndex].getName()
+    );
+}
+catch (const runtime_error& e) {
+    cout << "\nError: " << e.what() << "\n";
+    return;
+}
 
             schedules[index][position] = Session(
                 dates[position],
@@ -276,7 +314,15 @@ public:
             return;
         }
 
-        int therapistIndex = findAvailableTherapist();
+        int therapistIndex;
+
+try {
+    therapistIndex = findAvailableTherapist();
+}
+catch (const runtime_error& e) {
+    cout << "\nError: " << e.what() << "\n";
+    return;
+}
 
         if (therapistIndex == -1) {
             cout << "\nNo therapist available!";
@@ -289,6 +335,17 @@ public:
         for (int i = 0; i < dayCount; i++) {
 
             int position = sessionCount[index];
+            try {
+    checkClash(
+        preferredDays[i],
+        "11:00 AM",
+        therapists[therapistIndex].getName()
+    );
+}
+catch (const runtime_error& e) {
+    cout << "\nError: " << e.what() << "\n";
+    return;
+}
 
             schedules[index][position] = Session(
                 preferredDays[i],
@@ -317,9 +374,8 @@ public:
         }
 
         if (!chosenTherapist.isAvailable()) {
-            cout << "\nSelected therapist is unavailable!";
-            return;
-        }
+    throw runtime_error("Selected therapist is unavailable!");
+}
 
         if (sessionCount[index] >= 5) {
             cout << "\nSession limit reached!";
@@ -327,6 +383,13 @@ public:
         }
 
         int position = sessionCount[index];
+        try {
+    checkClash("09-12-2026", "10:00 AM", chosenTherapist.getName());
+}
+catch (const runtime_error& e) {
+    cout << "\nError: " << e.what() << "\n";
+    return;
+}
 
         schedules[index][position] = Session(
             "12-12-2026",
@@ -395,10 +458,16 @@ int main() {
     );
 
     // Third overloaded function
+    // Third overloaded function
+try {
     clinic.plan(
         clinic.getPatient(2),
         clinic.getTherapist(1)
     );
+}
+catch (const runtime_error& e) {
+    cout << "\nError: " << e.what() << "\n";
+}
 
     // Display all patient schedules
     clinic.displaySchedules();
