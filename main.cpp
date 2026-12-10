@@ -431,46 +431,76 @@ catch (const runtime_error& e) {
 };
 
 // Main Function
+
 int main() {
 
-    cout << "====================================\n";
-    cout << "   PHYSIOTHERAPY SESSION PLANNER\n";
-    cout << "====================================\n";
-
     Clinic clinic;
+    int choice;
 
-    clinic.displayTherapists();
+    do {
+        cout << "\n====================================\n";
+        cout << "   PHYSIOTHERAPY SESSION PLANNER\n";
+        cout << "====================================\n";
+
+        cout << "\n1. View Therapists";
+        cout << "\n2. View Patients";
+        cout << "\n3. View Patient Schedules";
+cout << "\n4. Plan a Session";
+cout << "\n5. Exit";
+
+        cout << "\n\nEnter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+            case 1:
+                clinic.displayTherapists();
+                break;
+
+            case 2:
+                clinic.displayPatients();
+                break;
+
+            case 3:
+                clinic.displaySchedules();
+                break;
+case 4: {
+    int patientChoice, numberOfSessions;
+
     clinic.displayPatients();
 
-    // First overloaded function
-    clinic.plan(clinic.getPatient(0), 2);
+    cout << "\nEnter patient number (1-3): ";
+    cin >> patientChoice;
 
-    // Second overloaded function
-    string preferredDays[2] = {
-        "Monday",
-        "Wednesday"
-    };
+    cout << "Enter number of sessions: ";
+    cin >> numberOfSessions;
 
-    clinic.plan(
-        clinic.getPatient(1),
-        preferredDays,
-        2
-    );
+    if (patientChoice >= 1 && patientChoice <= 3) {
+        try {
+            clinic.plan(
+                clinic.getPatient(patientChoice - 1),
+                numberOfSessions
+            );
+        }
+        catch (const runtime_error& e) {
+            cout << "\nError: " << e.what() << "\n";
+        }
+    }
+    else {
+        cout << "\nInvalid patient number!\n";
+    }
 
-    // Third overloaded function
-    // Third overloaded function
-try {
-    clinic.plan(
-        clinic.getPatient(2),
-        clinic.getTherapist(1)
-    );
+    break;
 }
-catch (const runtime_error& e) {
-    cout << "\nError: " << e.what() << "\n";
-}
+            case 5:
+    cout << "\nThank you for using the planner!\n";
+    break;
 
-    // Display all patient schedules
-    clinic.displaySchedules();
+            default:
+                cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 5);
 
     return 0;
 }
